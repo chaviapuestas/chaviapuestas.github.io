@@ -1,5 +1,5 @@
 // Chavi Apuestas: primero internet (picks frescos); sin señal, muestra lo último guardado.
-const CACHE = 'chavi-apuestas-v2';
+const CACHE = 'chavi-apuestas-v3';
 self.addEventListener('install', e => {
   self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', 'manifest.json', 'icono-192.png'])));
