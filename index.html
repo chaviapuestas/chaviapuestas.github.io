@@ -163,6 +163,9 @@ table.stats{width:100%;border-collapse:collapse;font-size:13px;font-variant-nume
 .barra i.neg{right:50%;background:linear-gradient(270deg,#b33,var(--rojo))}
 .barra span{position:absolute;top:2px;font:700 12px Inter}
 .barra span.pos{right:6px;color:var(--verde)} .barra span.neg{left:6px;color:var(--rojo)}
+/* ---- resultados del día */
+.res-dia{margin-bottom:14px} .solo-dueno{display:none;margin-top:10px;border-top:1px solid var(--borde);padding-top:8px}
+body.es-dueno .solo-dueno{display:block}
 /* ---- historial */
 .h-fila{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--borde)}
 .badge{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800}
@@ -518,6 +521,7 @@ if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catc
     if(r&&r.ok&&r.datos){
       try{ localStorage.setItem('acceso',JSON.stringify({code:code})); }catch(e){}
       var html=await abrir(r.datos);
+      if(dueno) document.body.classList.add("es-dueno");
       mostrar(html, dueno?panelDueno(code):bannerCliente(r));
       return; }
     btn.disabled=false; btn.textContent='Entrar';
