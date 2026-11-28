@@ -96,6 +96,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .chips button{white-space:nowrap;background:var(--card);border:1px solid var(--borde);border-radius:999px;padding:7px 13px;font-size:13px;font-weight:600;color:#c5cfdb}
 .chips button.on{background:var(--tx);color:var(--bg);border-color:var(--tx)}
 .selects{display:flex;gap:8px;flex-wrap:wrap}
+.buscar{width:100%;box-sizing:border-box;background:var(--card);color:var(--tx);border:1px solid var(--borde);border-radius:999px;padding:11px 16px;font-size:15px;margin:4px 0 10px;outline:none}
+.buscar:focus{border-color:var(--verde);box-shadow:0 0 0 3px rgba(25,230,140,.15)}
 select{font:inherit;font-size:14px;background:var(--card);color:var(--tx);border:1px solid var(--borde);border-radius:10px;padding:8px 10px;max-width:100%}
 #rank{display:flex;flex-direction:column;gap:6px}
 .fila{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--borde);border-radius:14px;padding:8px 10px;transition:border-color .15s}
@@ -403,11 +405,13 @@ function iniciar(){
   pintarCuotas();
   // --- ranking: filtros + ver más
   var filas=Array.prototype.slice.call(document.querySelectorAll('#rank .fila')), tipo='', limite=40;
-  var fl=document.getElementById('f-liga'), fd=document.getElementById('f-dia'), mas=document.getElementById('mas');
+  var fl=document.getElementById('f-liga'), fd=document.getElementById('f-dia'), mas=document.getElementById('mas'), fb=document.getElementById('f-buscar');
+  function sinTilde(t){ return (t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim(); }
   function aplicar(){
     var n=0,vis=0;
     filas.forEach(function(f){
-      var ok=(!tipo||f.dataset.tipo===tipo)&&(!fl.value||f.dataset.liga===fl.value)&&(!fd.value||f.dataset.dia===fd.value);
+      var q=sinTilde(fb.value);
+      var ok=(!tipo||f.dataset.tipo===tipo)&&(!fl.value||f.dataset.liga===fl.value)&&(!fd.value||f.dataset.dia===fd.value)&&(!q||(f._t||(f._t=sinTilde(f.textContent))).indexOf(q)>=0);
       if(ok){n++; f.style.display=n<=limite?'':'none'; if(n<=limite) vis++;} else f.style.display='none';
     });
     document.getElementById('f-cuenta').textContent='Mostrando '+vis+' de '+n+' picks';
@@ -415,7 +419,17 @@ function iniciar(){
   }
   document.querySelectorAll('#f-tipo button').forEach(function(b){ b.onclick=function(){
     document.querySelectorAll('#f-tipo button').forEach(function(x){x.classList.remove('on')}); b.classList.add('on'); tipo=b.dataset.v; limite=40; aplicar(); }});
-  fl.onchange=fd.onchange=function(){limite=40;aplicar()};
+  fl.onchange=fd.onchange=fb.oninput=function(){limite=40;aplicar()};
+  // --- partidos: buscador
+  var pb=document.getElementById('p-buscar'), arts=Array.prototype.slice.call(document.querySelectorAll('#partidos .partido'));
+  pb.oninput=function(){
+    var q=sinTilde(pb.value), hay=0;
+    arts.forEach(function(a){ var t=a._t||(a._t=sinTilde(a.querySelector('.p-top').textContent+' '+a.querySelector('.p-equipos').textContent));
+      var ok=!q||t.indexOf(q)>=0; a.style.display=ok?'':'none'; if(ok) hay++; });
+    document.querySelectorAll('#partidos h3.dia').forEach(function(h){ var v=false, e=h.nextElementSibling;
+      while(e&&!(e.tagName==='H3'&&e.classList.contains('dia'))){ if(e.classList.contains('partido')&&e.style.display!=='none') v=true; e=e.nextElementSibling; }
+      h.style.display=v?'':'none'; });
+    document.getElementById('p-vacio').style.display=hay?'none':''; };
   mas.onclick=function(){limite+=60;aplicar()};
   aplicar();
 
